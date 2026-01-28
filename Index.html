@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Nota Deseada</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        /* Menú lateral */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(to bottom, #2c3e50, #34495e);
+            color: white;
+            padding: 25px 0;
+            box-shadow: 3px 0 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 0 20px;
+        }
+
+        .logo h2 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            color: #3498db;
+        }
+
+        .logo p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .menu {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .menu li {
+            margin-bottom: 5px;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            padding: 15px 25px;
+            color: #ecf0f1;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .menu a:hover {
+            background-color: rgba(52, 152, 219, 0.2);
+            border-left: 4px solid #3498db;
+            padding-left: 30px;
+        }
+
+        .menu a.active {
+            background-color: rgba(52, 152, 219, 0.3);
+            border-left: 4px solid #3498db;
+        }
+
+        .menu i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        .footer {
+            padding: 20px;
+            font-size: 0.8rem;
+            text-align: center;
+            opacity: 0.7;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Contenido principal */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e1e5eb;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            max-width: 800px;
+            line-height: 1.6;
+        }
+
+        /* Contenedor de la calculadora */
+        .calculator-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 992px) {
+            .calculator-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-section, .output-section {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+            transition: transform 0.3s ease;
+        }
+
+        .input-section:hover, .output-section:hover {
+            transform: translateY(-5px);
+        }
+
+        .section-title {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #3498db;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title i {
+            margin-right: 10px;
+            color: #3498db;
+        }
+
+        /* Inputs */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 15px;
+            border: 2px solid #e1e5eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        .input-group small {
+            display: block;
+            margin-top: 5px;
+            color: #7f8c8d;
+            font-size: 0.85rem;
+        }
+
+        /* Botones */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 14px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+            flex: 2;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: #ecf0f1;
+            color: #2c3e50;
+            flex: 1;
+        }
+
+        .btn-secondary:hover {
+            background-color: #d5dbdb;
+            transform: translateY(-2px);
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        /* Resultados */
+        .result {
+            background-color: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+            border-left: 5px solid #3498db;
+        }
+
+        .result h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .result-value {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 15px 0;
+        }
+
+        .result-info {
+            color: #7f8c8d;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .highlight {
+            color: #e74c3c;
+            font-weight: 700;
+        }
+
+        /* Sección de código */
+        .code-section {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .code-container {
+            background-color: #2c3e50;
+            border-radius: 8px;
+            padding: 20px;
+            overflow-x: auto;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            color: #ecf0f1;
+            line-height: 1.5;
+        }
+
+        .code-line {
+            margin-bottom: 8px;
+            white-space: nowrap;
+        }
+
+        .code-comment {
+            color: #7f8c8d;
+        }
+
+        .code-keyword {
+            color: #3498db;
+        }
+
+        .code-string {
+            color: #2ecc71;
+        }
+
+        .code-function {
+            color: #9b59b6;
+        }
+
+        .code-variable {
+            color: #e74c3c;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                padding: 15px 0;
+            }
+            
+            .menu {
+                display: flex;
+                overflow-x: auto;
+            }
+            
+            .menu li {
+                margin-bottom: 0;
+                flex-shrink: 0;
+            }
+            
+            .menu a {
+                padding: 12px 15px;
+                border-left: none;
+                border-bottom: 3px solid transparent;
+            }
+            
+            .menu a:hover, .menu a.active {
+                border-left: none;
+                border-bottom: 3px solid #3498db;
+                padding-left: 15px;
+            }
+            
+            .logo {
+                margin-bottom: 15px;
+            }
+            
+            .footer {
+                display: none;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .calculator-container {
+                gap: 20px;
+            }
+            
+            .input-section, .output-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Menú lateral -->
+    <nav class="sidebar">
+        <div class="logo">
+            <h2><i class="fas fa-calculator"></i> Calculadora de Notas</h2>
+            <p>Calcula la nota que necesitas</p>
+        </div>
+        
+        <ul class="menu">
+            <li><a href="#calculadora" class="active"><i class="fas fa-calculator"></i> Calculadora</a></li>
+            <li><a href="#instrucciones"><i class="fas fa-info-circle"></i> Instrucciones</a></li>
+            <li><a href="#codigo"><i class="fas fa-code"></i> Código Original</a></li>
+            <li><a href="#formula"><i class="fas fa-square-root-alt"></i> Fórmula</a></li>
+        </ul>
+        
+        <div class="footer">
+            <p>© 2023 Calculadora de Notas</p>
+            <p>Desarrollado para estudiantes</p>
+        </div>
+    </nav>
+
+    <!-- Contenido principal -->
+    <main class="main-content">
+        <div class="header">
+            <h1>Calculadora de Nota Deseada</h1>
+            <p>Ingresa las notas de tus quizzes y parciales para calcular la nota que necesitas en el próximo examen para alcanzar tu objetivo académico.</p>
+        </div>
+
+        <!-- Calculadora -->
+        <div class="calculator-container">
+            <section class="input-section" id="calculadora">
+                <h2 class="section-title"><i class="fas fa-edit"></i> Ingresar Notas</h2>
+                
+                <div class="input-group">
+                    <label for="q1">Nota del primer quiz (Q1):</label>
+                    <input type="number" id="q1" min="0" max="5" step="0.1" placeholder="Ej: 4.5">
+                    <small>Ingresa un valor entre 0.0 y 5.0</small>
+                </div>
+                
+                <div class="input-group">
+                    <label for="p1">Nota del primer parcial (P1):</label>
+                    <input type="number" id="p1" min="0" max="5" step="0.1" placeholder="Ej: 3.8">
+                    <small>Ingresa un valor entre 0.0 y 5.0</small>
+                </div>
+                
+                <div class="input-group">
+                    <label for="q2">Nota del segundo quiz (Q2):</label>
+                    <input type="number" id="q2" min="0" max="5" step="0.1" placeholder="Ej: 4.0">
+                    <small>Ingresa un valor entre 0.0 y 5.0</small>
+                </div>
+                
+                <div class="input-group">
+                    <label for="p2">Nota del segundo parcial (P2):</label>
+                    <input type="number" id="p2" min="0" max="5" step="0.1" placeholder="Ej: 4.2">
+                    <small>Ingresa un valor entre 0.0 y 5.0</small>
+                </div>
+                
+                <div class="input-group">
+                    <label for="q3">Nota del tercer quiz (Q3):</label>
+                    <input type="number" id="q3" min="0" max="5" step="0.1" placeholder="Ej: 3.5">
+                    <small>Ingresa un valor entre 0.0 y 5.0</small>
+                </div>
+                
+                <div class="input-group">
+                    <label for="p3">Nota del tercer parcial (P3):</label>
+                    <input type="number" id="p3" min="0" max="5" step="0.1" placeholder="Ej: 3.0">
+                    <small>Ingresa un valor entre 0.0 y 5.0</small>
+                </div>
+                
+                <div class="input-group">
+                    <label for="q4">Nota del cuarto quiz (Q4):</label>
+                    <input type="number" id="q4" min="0" max="5" step="0.1" placeholder="Ej: 4.8">
+                    <small>Ingresa un valor entre 0.0 y 5.0</small>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn btn-primary" id="calculateBtn">
+                        <i class="fas fa-calculator"></i> Calcular Nota Deseada
+                    </button>
+                    <button class="btn btn-secondary" id="resetBtn">
+                        <i class="fas fa-redo"></i> Reiniciar
+                    </button>
+                </div>
+            </section>
+            
+            <section class="output-section">
+                <h2 class="section-title"><i class="fas fa-chart-line"></i> Resultado</h2>
+                
+                <div class="result" id="resultContainer">
+                    <h3>Nota necesaria en el próximo examen</h3>
+                    <div class="result-value" id="resultValue">--</div>
+                    <p class="result-info">
+                        Esta es la nota que necesitas obtener en tu próximo examen para alcanzar una nota final de <span class="highlight">3.0</span> en la materia, considerando las ponderaciones del sistema de evaluación.
+                    </p>
+                    <p class="result-info" style="margin-top: 15px;">
+                        <i class="fas fa-lightbulb"></i> <strong>Consejo:</strong> Si la nota requerida es superior a 5.0, considera repasar los temas con mayor dedicación.
+                    </p>
+                </div>
+                
+                <div class="input-group" style="margin-top: 30px;">
+                    <label for="targetGrade">Nota objetivo deseada:</label>
+                    <input type="number" id="targetGrade" min="0" max="5" step="0.1" value="3.0">
+                    <small>Puedes ajustar la nota objetivo (por defecto 3.0)</small>
+                </div>
+                
+                <div class="result-info" style="margin-top: 30px; padding: 15px; background-color: #f8f9fa; border-radius: 8px;">
+                    <h4><i class="fas fa-info-circle"></i> Información sobre ponderaciones</h4>
+                    <p style="margin-top: 10px;">Cada quiz tiene un peso del <strong>5%</strong> y cada parcial tiene un peso del <strong>20%</strong>. El examen final tiene un peso del <strong>20%</strong>.</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- Sección de código original -->
+        <section class="code-section" id="codigo">
+            <h2 class="section-title"><i class="fas fa-code"></i> Código Original Python</h2>
+            <p>Este es el código Python original que se convirtió en esta calculadora interactiva:</p>
+            
+            <div class="code-container">
+                <div class="code-line"><span class="code-function">print</span>(<span class="code-string">"========Nota deseada========"</span>)</div>
+                <div class="code-line"><span class="code-variable">Q1</span> = <span class="code-function">float</span>(<span class="code-function">input</span>(<span class="code-string">"Ingresa la nota del primer quiz: "</span>))</div>
+                <div class="code-line"><span class="code-variable">P1</span> = <span class="code-function">float</span>(<span class="code-function">input</span>(<span class="code-string">"Ingresa la nota del primer parcial: "</span>))</div>
+                <div class="code-line"><span class="code-variable">Q2</span> = <span class="code-function">float</span>(<span class="code-function">input</span>(<span class="code-string">"Ingresa la nota del segundo quiz: "</span>))</div>
+                <div class="code-line"><span class="code-variable">P2</span> = <span class="code-function">float</span>(<span class="code-function">input</span>(<span class="code-string">"Ingresa la nota del segundo parcial: "</span>))</div>
+                <div class="code-line"><span class="code-variable">Q3</span> = <span class="code-function">float</span>(<span class="code-function">input</span>(<span class="code-string">"Ingresa la nota del tercer quiz: "</span>))</div>
+                <div class="code-line"><span class="code-variable">P3</span> = <span class="code-function">float</span>(<span class="code-function">input</span>(<span class="code-string">"Ingresa la nota del tercer parcial: "</span>))</div>
+                <div class="code-line"><span class="code-variable">Q4</span> = <span class="code-function">float</span>(<span class="code-function">input</span>(<span class="code-string">"Ingresa la nota del cuarto quiz: "</span>))</div>
+                <div class="code-line"><span class="code-variable">Xn</span> = <span class="code-variable">3</span> - (<span class="code-variable">Q1</span> + <span class="code-variable">Q2</span> + <span class="code-variable">Q3</span> + <span class="code-variable">Q4</span>) * <span class="code-variable">0.05</span> - (<span class="code-variable">P1</span> + <span class="code-variable">P2</span> + <span class="code-variable">P3</span>) * <span class="code-variable">0.20</span></div>
+                <div class="code-line"><span class="code-variable">Xd</span> = <span class="code-variable">0.20</span></div>
+                <div class="code-line"><span class="code-variable">X</span> = <span class="code-variable">Xn</span> / <span class="code-variable">Xd</span></div>
+                <div class="code-line"><span class="code-function">print</span>(<span class="code-string">f"La nota deseada es: {X:.3}"</span>)</div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Elementos del DOM
+        const calculateBtn = document.getElementById('calculateBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const resultValue = document.getElementById('resultValue');
+        const targetGradeInput = document.getElementById('targetGrade');
+        
+        // Inputs de notas
+        const inputs = ['q1', 'p1', 'q2', 'p2', 'q3', 'p3', 'q4'];
+        
+        // Función para calcular la nota deseada
+        function calculateDesiredGrade() {
+            // Obtener valores de los inputs
+            const values = {};
+            let isValid = true;
+            
+            inputs.forEach(id => {
+                const input = document.getElementById(id);
+                const value = parseFloat(input.value);
+                
+                // Validar que el valor sea un número y esté en el rango correcto
+                if (isNaN(value) || value < 0 || value > 5) {
+                    input.style.borderColor = '#e74c3c';
+                    isValid = false;
+                } else {
+                    input.style.borderColor = '#2ecc71';
+                    values[id] = value;
+                }
+            });
+            
+            // Validar la nota objetivo
+            const targetGrade = parseFloat(targetGradeInput.value);
+            if (isNaN(targetGrade) || targetGrade < 0 || targetGrade > 5) {
+                targetGradeInput.style.borderColor = '#e74c3c';
+                isValid = false;
+            } else {
+                targetGradeInput.style.borderColor = '#2ecc71';
+            }
+            
+            if (!isValid) {
+                resultValue.textContent = 'Error';
+                resultValue.style.color = '#e74c3c';
+                alert('Por favor, ingresa notas válidas entre 0.0 y 5.0');
+                return;
+            }
+            
+            // Calcular según la fórmula del código Python
+            // Xn = 3 - (Q1+Q2+Q3+Q4)*0.05 - (P1+P2+P3)*0.20
+            // Xd = 0.20
+            // X = Xn / Xd
+            
+            // En nuestro caso, reemplazamos 3 por la nota objetivo
+            const Xn = targetGrade - 
+                      (values.q1 + values.q2 + values.q3 + values.q4) * 0.05 - 
+                      (values.p1 + values.p2 + values.p3) * 0.20;
+            
+            const Xd = 0.20;
+            const X = Xn / Xd;
+            
+            // Mostrar resultado
+            if (X < 0) {
+                resultValue.innerHTML = '<span style="color:#2ecc71">0.000</span>';
+                resultValue.style.color = '';
+                
+                // Actualizar información de resultado
+                const resultContainer = document.getElementById('resultContainer');
+                resultContainer.querySelector('.result-info').innerHTML = 
+                    `¡Felicidades! Ya has superado la nota objetivo de <span class="highlight">${targetGrade.toFixed(1)}</span>. 
+                    Incluso con un 0 en el examen final, alcanzarías tu meta.`;
+            } else if (X > 5) {
+                resultValue.innerHTML = '<span style="color:#e74c3c">>5.000</span>';
+                resultValue.style.color = '';
+                
+                // Actualizar información de resultado
+                const resultContainer = document.getElementById('resultContainer');
+                resultContainer.querySelector('.result-info').innerHTML = 
+                    `Necesitas una nota superior a 5.0 para alcanzar el objetivo de <span class="highlight">${targetGrade.toFixed(1)}</span>. 
+                    Considera repasar los temas con mayor dedicación o revisar si hay oportunidades de mejorar en otras evaluaciones.`;
+            } else {
+                resultValue.textContent = X.toFixed(3);
+                resultValue.style.color = '#2c3e50';
+                
+                // Actualizar información de resultado
+                const resultContainer = document.getElementById('resultContainer');
+                resultContainer.querySelector('.result-info').innerHTML = 
+                    `Esta es la nota que necesitas obtener en tu próximo examen para alcanzar una nota final de 
+                    <span class="highlight">${targetGrade.toFixed(1)}</span> en la materia, considerando las ponderaciones del sistema de evaluación.`;
+            }
+            
+            // Resaltar visualmente el resultado
+            resultValue.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                resultValue.style.transform = 'scale(1)';
+            }, 300);
+        }
+        
+        // Función para reiniciar los inputs
+        function resetInputs() {
+            inputs.forEach(id => {
+                const input = document.getElementById(id);
+                input.value = '';
+                input.style.borderColor = '#e1e5eb';
+            });
+            
+            targetGradeInput.value = '3.0';
+            targetGradeInput.style.borderColor = '#e1e5eb';
+            
+            resultValue.textContent = '--';
+            resultValue.style.color = '#2c3e50';
+            
+            // Restaurar texto informativo por defecto
+            const resultContainer = document.getElementById('resultContainer');
+            resultContainer.querySelector('.result-info').innerHTML = 
+                `Esta es la nota que necesitas obtener en tu próximo examen para alcanzar una nota final de 
+                <span class="highlight">3.0</span> en la materia, considerando las ponderaciones del sistema de evaluación.`;
+        }
+        
+        // Función para navegar en el menú
+        function setupMenuNavigation() {
+            const menuLinks = document.querySelectorAll('.menu a');
+            const sections = document.querySelectorAll('section');
+            
+            menuLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remover clase active de todos los links
+                    menuLinks.forEach(item => item.classList.remove('active'));
+                    
+                    // Agregar clase active al link clickeado
+                    this.classList.add('active');
+                    
+                    // Obtener el target del link
+                    const targetId = this.getAttribute('href').substring(1);
+                    
+                    // Si es la calculadora, ya está visible
+                    if (targetId === 'calculadora') {
+                        window.scrollTo({
+                            top: 0,
+                            behavior: 'smooth'
+                        });
+                    } else {
+                        // Buscar la sección correspondiente
+                        const targetSection = document.getElementById(targetId);
+                        if (targetSection) {
+                            window.scrollTo({
+                                top: targetSection.offsetTop - 20,
+                                behavior: 'smooth'
+                            });
+                        }
+                    }
+                });
+            });
+        }
+        
+        // Inicializar eventos
+        calculateBtn.addEventListener('click', calculateDesiredGrade);
+        resetBtn.addEventListener('click', resetInputs);
+        
+        // Permitir calcular con la tecla Enter en cualquier input
+        inputs.forEach(id => {
+            const input = document.getElementById(id);
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    calculateDesiredGrade();
+                }
+            });
+        });
+        
+        targetGradeInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculateDesiredGrade();
+            }
+        });
+        
+        // Configurar navegación del menú
+        setupMenuNavigation();
+        
+        // Prellenar con datos de ejemplo para demostración
+        window.addEventListener('DOMContentLoaded', function() {
+            // Datos de ejemplo
+            const exampleData = {
+                q1: 4.5,
+                p1: 3.8,
+                q2: 4.0,
+                p2: 4.2,
+                q3: 3.5,
+                p3: 3.0,
+                q4: 4.8
+            };
+            
+            // Prellenar los inputs con datos de ejemplo
+            Object.keys(exampleData).forEach(id => {
+                const input = document.getElementById(id);
+                if (input) {
+                    input.value = exampleData[id];
+                }
+            });
+            
+            // Calcular automáticamente con los datos de ejemplo
+            setTimeout(calculateDesiredGrade, 500);
+        });
+    </script>
+</body>
+</html>
